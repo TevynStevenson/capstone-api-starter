@@ -27,7 +27,8 @@ public class ProductService
                        .filter(p -> minPrice == null || p.getPrice().compareTo(minPrice) >= 0)
                        .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
                        .filter(p -> subCategory == null || subCategory.equalsIgnoreCase(p.getSubCategory()))
-                       .filter(Product::isFeatured)
+                       //.filter(Product::isFeatured)
+                       //Filtering product by ::isFeatured makes only the Features products appear
                        .toList();
     }
 

@@ -5,11 +5,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.yearup.models.Product;
+import org.yearup.service.ProductService;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @DataJpaTest
 @Sql(scripts = "classpath:test-insert-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
@@ -31,4 +35,32 @@ class ProductRepositoryTest
         assertNotNull(actual, "Because product 1 should exist in the test database.");
         assertEquals(new BigDecimal("499.99"), actual.getPrice(), "Because I tried to get product 1 from the database.");
     }
-}
+
+        @Test
+        void searchShouldReturnAllProductsIncludingNonFeatured() {
+
+            ProductRepository productRepository = mock(ProductRepository.class);
+
+            ProductService productService = new ProductService(productRepository);
+
+            Product product1 = new Product();
+            product1.setFeatured(true);
+            product1.setPrice(new BigDecimal("100"));
+
+            Product product2 = new Product();
+            product2.setFeatured(false);
+            product2.setPrice(new BigDecimal("200"));
+
+            Product product3 = new Product();
+            product3.setFeatured(false);
+            product3.setPrice(new BigDecimal("300"));
+
+            when(productRepository.findAll())
+                    .thenReturn(List.of(product1, product2, product3));
+
+            List<Product> results = productService.search(null, null, null, null);
+
+            assertEquals(3, results.size());
+        }
+    }
+
