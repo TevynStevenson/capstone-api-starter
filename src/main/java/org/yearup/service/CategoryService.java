@@ -6,6 +6,11 @@ import org.yearup.repository.CategoryRepository;
 
 import java.util.List;
 
+
+/*
+Add CRUD methods to categoryService
+Will go to categoriesController class next to implement Post,Put,Update,Delete
+ */
 @Service
 public class CategoryService
 {
@@ -19,29 +24,42 @@ public class CategoryService
     public List<Category> getAllCategories()
     {
         // get all categories
-        return null;
+        // return value -- categoryRepository
+        return categoryRepository.findAll();
     }
 
     public Category getById(int categoryId)
     {
         // get category by id
-        return null;
+        //Must have categoryId inside findById parameters
+        return categoryRepository.findById(categoryId).get();
     }
 
     public Category create(Category category)
     {
         // create a new category
-        return null;
+        //.save to save category to database
+        return categoryRepository.save(category);
     }
 
     public Category update(int categoryId, Category category)
     {
+
+        //Initialize the existingCategory variable
+        //Add orElseThrow() ->
+        Category existingCategory = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new RuntimeException("Category with id " + categoryId + " not found"));
+
+        //Set the new name for the existing category
+        existingCategory.setName(category.getName());
+
         // update category and return the updated category
-        return null;
+        return categoryRepository.save(existingCategory);
     }
 
     public void delete(int categoryId)
     {
         // delete category
+        categoryRepository.deleteById(categoryId);
     }
 }
