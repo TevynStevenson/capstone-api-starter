@@ -98,5 +98,23 @@ public class ShoppingCartController {
 
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+    @DeleteMapping
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<ShoppingCart> deleteCart(Principal principal) {
+        //Get the user you want to delete cart from
+        String userName = principal.getName();
 
+        //Find the user matching the principal
+        User user = userService.getByUserName(userName);
+
+        //Get the userId
+        int userId = user.getId();
+
+        //Clear the users shopping cart
+        ShoppingCart shoppingCart = shoppingCartService.deleteCart(userId);
+
+        //Return the response entity
+        //200 ok status message
+        return ResponseEntity.ok(shoppingCart);
+    }
 }
