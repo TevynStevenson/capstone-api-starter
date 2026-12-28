@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
 import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
@@ -68,9 +69,31 @@ public class ShoppingCartController {
     }
 
 
-    // add a PUT method to update an existing product in the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
-    // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
+    @PutMapping("/products/{productId}")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<ShoppingCart> updateProductInCart(
+            Principal principal,
+            @PathVariable int productId,
+            @RequestBody ShoppingCartItem shoppingCartItem)
+    {
+        //Principal to verify the authenticated user
+        //Gets username of whoever is logged into database
+        String userName = principal.getName();
+
+        //Find the user in the database that the principal goes with
+        User user = userService.getByUserName(userName);
+
+        // Get the user ID
+        int userId = user.getId();
+
+        // Update the product quantity
+        ShoppingCart shoppingCart = shoppingCartService.updateProductInCart(
+                userId, productId, shoppingCartItem.getQuantity());
+
+        // Return the updated cart with HTTP 200 OK
+        return ResponseEntity.ok(shoppingCart);
+    }
+
 
 
     // add a DELETE method to clear all products from the current users cart

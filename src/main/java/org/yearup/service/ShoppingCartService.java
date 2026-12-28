@@ -73,4 +73,19 @@ public class ShoppingCartService {
         // Return the updated shopping cart
         return getByUserId(userId).getBody();
     }
+
+    public ShoppingCart updateProductInCart(int userId, int productId, int quantity) {
+        // Find the existing cart item
+        CartItem cartItem =
+                shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        // Update the quantity
+        cartItem.setQuantity(quantity);
+
+        // Save the updated cart item
+        shoppingCartRepository.save(cartItem);
+
+        // Return the updated shopping cart
+        return getByUserId(userId).getBody();
+    }
 }
