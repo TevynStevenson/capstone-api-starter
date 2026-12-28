@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.yearup.models.CartItem;
 import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
@@ -53,4 +54,28 @@ public class ShoppingCartService {
         return ResponseEntity.ok(shoppingCart);
     }
     // add additional methods here
+
+    public ShoppingCart addProductToCart(int userId, int productId) {
+        // Check if the product is already in the user's cart
+        CartItem cartItem = shoppingCartRepository
+                .findByUserIdAndProductId(userId, productId);
+
+        //Add if statement to check if the cart is empty before adding
+        if (cartItem == null) {
+            // Create a new cart item
+            cartItem = new CartItem();
+            cartItem.setUserId(userId);
+            cartItem.setProductId(productId);
+            cartItem.setQuantity(1);
+        } else {
+            // Increase quantity if product already exists
+            cartItem.setQuantity(cartItem.getQuantity() + 1);
+        }
+
+        // Save the cart item
+        shoppingCartRepository.save(cartItem);
+
+        // Return the updated shopping cart
+        return getByUserId(userId).getBody();
+    }
 }
