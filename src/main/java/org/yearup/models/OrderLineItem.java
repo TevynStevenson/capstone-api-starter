@@ -1,6 +1,8 @@
 package org.yearup.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 
 // Entity and Table annotations
@@ -9,14 +11,12 @@ import java.math.BigDecimal;
 @Table(name = "order_line_items")
 public class OrderLineItem {
 
-    // Primary Key
+    // @Id annotation to reference the Primary Key of the order_line_items table
+    //@GeneratedValue annotation to automatically generate unique primary key values
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_line_item_id")
     private int orderLineItemId;
-
-    @Column(name = "order_id")
-    private int orderId;
 
     @Column(name = "product_id")
     private int productId;
@@ -30,19 +30,26 @@ public class OrderLineItem {
     @Column(name = "discount")
     private BigDecimal discount;
 
+    //So one order can hold many orderlineItems
+    //@JoinColumn to connect the two tables-- nullable = false so the relationship cant be empty
+    //@Json ignore to prevtn circular references
+    @ManyToOne
+    @JoinColumn(name = "order_id", nullable = false)
+    @JsonIgnore
+    private Order order;
+
     // Default Constructor
+    //Needed to create entity objects
     public OrderLineItem() {
     }
 
     // Constructor
     public OrderLineItem(int orderLineItemId,
-                         int orderId,
                          int productId,
                          BigDecimal salesPrice,
                          int quantity,
                          BigDecimal discount) {
         this.orderLineItemId = orderLineItemId;
-        this.orderId = orderId;
         this.productId = productId;
         this.salesPrice = salesPrice;
         this.quantity = quantity;
@@ -50,21 +57,12 @@ public class OrderLineItem {
     }
 
     // Getters and Setters
-
     public int getOrderLineItemId() {
         return orderLineItemId;
     }
 
     public void setOrderLineItemId(int orderLineItemId) {
         this.orderLineItemId = orderLineItemId;
-    }
-
-    public int getOrderId() {
-        return orderId;
-    }
-
-    public void setOrderId(int orderId) {
-        this.orderId = orderId;
     }
 
     public int getProductId() {
@@ -97,5 +95,13 @@ public class OrderLineItem {
 
     public void setDiscount(BigDecimal discount) {
         this.discount = discount;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
     }
 }
