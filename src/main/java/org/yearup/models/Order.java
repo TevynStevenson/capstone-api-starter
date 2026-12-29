@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.ArrayList;
 
 //Add necessary annotations to the class
 //Entity,Table
@@ -48,7 +47,7 @@ public class Order {
     @JoinColumn(name = "order_id")
     private List<OrderLineItem> lineItems;
 
-    public Order(){
+    public Order() {
     }
 
     //Generate the constructor and getters/setters for the table columns
