@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 //Add necessary annotations to the class
@@ -43,11 +44,17 @@ public class Order {
     private BigDecimal shippingAmount;
 
     //One order can have multiple line items
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "order_id")
-    private List<OrderLineItem> lineItems;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<OrderLineItem> lineItems = new ArrayList<>();
 
+    // Default constructor required by JPA
     public Order() {
+    }
+
+    //Adds items to the orders list of products
+    public void addLineItem(OrderLineItem lineItem) {
+        lineItems.add(lineItem);
+        lineItem.setOrder(this);
     }
 
     //Generate the constructor and getters/setters for the table columns
@@ -67,6 +74,7 @@ public class Order {
         this.state = state;
         this.zip = zip;
         this.shippingAmount = shippingAmount;
+        this.lineItems = new ArrayList<>();
     }
 
     public int getOrderId() {
@@ -140,6 +148,8 @@ public class Order {
     public void setLineItems(List<OrderLineItem> lineItems) {
         this.lineItems = lineItems;
     }
+
+
 }
 
 
