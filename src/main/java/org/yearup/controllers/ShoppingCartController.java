@@ -16,7 +16,7 @@ import java.security.Principal;
 // convert this class to a REST controller
 // only logged in users should have access to these actions
 @RestController
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("isAuthenticated()")
 @RequestMapping("cart")
 @CrossOrigin("*")
 public class ShoppingCartController {
@@ -46,8 +46,10 @@ public class ShoppingCartController {
     // add a POST method to add a product to the cart - the url should be
     // https://localhost:8080/cart/products/15  (15 is the productId to be added)
     // return the updated cart with status 201 Created
+
+    //is Authenticated, to make sure any logged in user can add to cart
     @PostMapping("/products/{productId}")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ShoppingCart> addProductToCart(
             Principal principal,
             @PathVariable int productId) {
@@ -69,8 +71,9 @@ public class ShoppingCartController {
     }
 
 
+    //is Authenticated, to make sure any logged in user can update cart
     @PutMapping("/products/{productId}")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ShoppingCart> updateProductInCart(
             Principal principal,
             @PathVariable int productId,
@@ -98,8 +101,10 @@ public class ShoppingCartController {
 
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+
+    //is Authenticated, to make sure any logged in user can delete from cart
     @DeleteMapping
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ShoppingCart> deleteCart(Principal principal) {
         //Get the user you want to delete cart from
         String userName = principal.getName();
