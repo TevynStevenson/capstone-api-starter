@@ -32,7 +32,10 @@ public class CategoryService
     {
         // get category by id
         //Must have categoryId inside findById parameters
-        return categoryRepository.findById(categoryId).get();
+        //Throw Status exception if the category isnt found
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND
+                        , String.format("Category with id %d not found", categoryId)));
     }
 
     public Category create(Category category)
