@@ -1,7 +1,9 @@
 package org.yearup.service;
 
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Order;
 import org.yearup.models.OrderLineItem;
 import org.yearup.models.ShoppingCart;
@@ -37,7 +39,7 @@ public class OrderService {
 
         // Check if cart is empty
         if (cart == null || cart.getItems().isEmpty()) {
-            throw new IllegalStateException("Shopping cart is empty");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Cannot checkout with an empty shopping cart");
         }
 
         // Set order information
