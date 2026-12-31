@@ -31,7 +31,7 @@ public class ProfileController {
 
     //GetMapping = Select
     @GetMapping("")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Profile> getUser(Principal principal) {
         // Get the logged-in username
         String userName = principal.getName();
@@ -51,7 +51,7 @@ public class ProfileController {
 
     //PutMapping = Update
     @PutMapping("")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Profile> updateProfile(
             Principal principal,
             @RequestBody Profile profile) {
