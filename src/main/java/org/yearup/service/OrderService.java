@@ -39,12 +39,18 @@ public class OrderService {
 
         // Check if cart is empty
         if (cart == null || cart.getItems().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Cannot checkout with an empty shopping cart");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot checkout with an empty shopping cart");
         }
 
         // Set order information
         order.setUserId(userId);
         order.setDate(LocalDateTime.now());
+
+        //Shipping amount cannot be null
+        //Add if statement to prevent 500 error
+        if (order.getShippingAmount() == null) {
+            order.setShippingAmount(java.math.BigDecimal.ZERO);
+        }
 
         // Initialize line items
         order.setLineItems(new ArrayList<>());
