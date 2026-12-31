@@ -52,11 +52,14 @@ public class CategoryService
 
         //Initialize the existingCategory variable
         //Add orElseThrow() ->
+        //Makes the missing-category return 404 instead of 500
         Category existingCategory = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category with id " + categoryId + " not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND
+                        ,"Category with id " + categoryId + " not found"));
 
         //Set the new name for the existing category
         existingCategory.setName(category.getName());
+        existingCategory.setDescription(category.getDescription());
 
         // update category and return the updated category
         return categoryRepository.save(existingCategory);
