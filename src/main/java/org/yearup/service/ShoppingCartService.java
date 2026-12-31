@@ -1,8 +1,10 @@
 package org.yearup.service;
 
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.CartItem;
 import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
@@ -52,6 +54,14 @@ public class ShoppingCartService {
     // add additional methods here
 
     public ShoppingCart addProductToCart(int userId, int productId) {
+
+        //Make sure the product exist in the database
+        //If not throw response error message
+        Product product = productService.getById(productId);
+        if(product == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
+        }
+
         // Check if the product is already in the user's cart
         CartItem cartItem = shoppingCartRepository
                 .findByUserIdAndProductId(userId, productId);
@@ -79,6 +89,16 @@ public class ShoppingCartService {
         // Find the existing cart item
         CartItem cartItem =
                 shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        //Add if statement for if the product is not in the cart
+        if(cartItem == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not in cart found");
+        }
+
+        //Add if statement to make sure the quantity for the updated product is above 0
+        if(quantity <= 0){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be greater than 0");
+        }
 
         // Update the quantity
         cartItem.setQuantity(quantity);
