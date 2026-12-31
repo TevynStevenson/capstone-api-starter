@@ -85,8 +85,11 @@ public class CategoriesController
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable int id)
     {
+        //Throws 404 status if Id is missing
+        categoryService.getById(id);
         categoryService.delete(id);
+
         // delete the category by id and return status 204 No Content
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
